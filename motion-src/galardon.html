@@ -1,0 +1,89 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<style>
+#stage{width:720px;height:1280px}
+.pad{position:absolute;left:64px;right:64px}
+.kicker{font-size:22px}
+h2.display{font-size:58px;line-height:1.05;margin-top:18px}
+#s1 .brand{position:absolute;left:0;right:0;top:470px;text-align:center;font-size:52px}
+#s1 .rule{position:absolute;left:50%;top:560px;height:6px;width:220px;margin-left:-110px;background:var(--forest);border-radius:3px;transform-origin:center}
+#s1 .sub{position:absolute;left:0;right:0;top:600px;text-align:center;font-family:Body;font-size:34px;line-height:1.35;color:var(--muted)}
+#blob{position:absolute;border-radius:50%;background:var(--lime)}
+.bin{position:absolute;bottom:170px;width:132px;height:190px;border-radius:0 0 22px 22px;border:6px solid var(--forest);border-top:none}
+.bin span{position:absolute;bottom:-64px;left:-20px;right:-20px;text-align:center;font-family:Body;font-weight:700;font-size:24px;color:var(--forest)}
+.chip{position:absolute;width:46px;height:46px;border-radius:12px}
+#cyl{position:absolute;left:230px;top:520px;width:260px;height:470px;border:6px solid var(--forest);border-radius:26px;overflow:hidden;background:var(--white)}
+.layer{position:absolute;left:0;right:0}
+.dot{position:absolute;width:86px;height:86px;border-radius:50%}
+.reap{position:absolute;top:1000px;left:0;right:0;text-align:center;font-family:Display;font-weight:700;font-size:84px;letter-spacing:.3em;color:var(--forest)}
+#s5{background:var(--forest)}
+#medal{position:absolute;left:210px;top:300px;width:300px;height:300px;border-radius:50%;background:var(--lime);display:flex;align-items:center;justify-content:center;font-family:Display;font-weight:700;font-size:120px;color:var(--forest)}
+#ring{position:absolute;left:180px;top:270px;width:360px;height:360px;border-radius:50%;border:6px solid var(--bright)}
+#s5 .t1{position:absolute;left:64px;right:64px;top:690px;text-align:center;color:var(--white);font-family:Display;font-weight:700;font-size:56px;line-height:1.08}
+#s5 .t2{position:absolute;left:64px;right:64px;top:850px;text-align:center;color:var(--bright);font-family:Body;font-size:32px;line-height:1.35}
+#s5 .brand{position:absolute;left:0;right:0;bottom:120px;text-align:center;color:var(--white);font-size:34px}
+</style></head><body><div id="stage">
+<div id="blob"></div>
+<section class="scene" id="s1"><div class="brand">SUPRA RECICLAJE</div><div class="rule"></div><div class="sub">Recuperar materiales.<br>Construir valor.</div></section>
+
+<section class="scene" id="s2"><div class="pad" style="top:150px"><div class="kicker">01 · Separación</div><h2 class="display">Separar para<br>recuperar.</h2></div>
+<div class="bin" style="left:40px"><span>Concreto</span></div><div class="bin" style="left:202px"><span>Plástico</span></div><div class="bin" style="left:364px"><span>Vidrio</span></div><div class="bin" style="left:526px"><span>Metal</span></div>
+<div id="chips"></div></section>
+
+<section class="scene" id="s3"><div class="pad" style="top:150px"><div class="kicker">02 · Mezclas</div><h2 class="display">Desarrollar mezclas<br>con material<br>recuperado.</h2></div>
+<div id="cyl"><div class="layer" id="l1" style="background:#8c9aa0"></div><div class="layer" id="l2" style="background:var(--green)"></div><div class="layer" id="l3" style="background:var(--bright)"></div></div>
+<div class="tag" style="top:1030px;left:0;right:0;text-align:center;font-size:22px">Agregado recuperado · ensayos por proyecto</div></section>
+
+<section class="scene" id="s4"><div class="pad" style="top:150px"><div class="kicker">03 · Educación</div><h2 class="display">Educación<br>ambiental en<br>comunidad.</h2></div>
+<div id="dots"></div><div class="reap"><span>R</span><span>E</span><span>A</span><span>P</span></div></section>
+
+<section class="scene" id="s5"><div id="ring"></div><div id="medal">1.º</div>
+<div class="t1">Primer lugar<br>Pequeña Empresa</div>
+<div class="t2">Galardón Innovación en<br>Gestión Ambiental 2026</div>
+<div class="brand">SUPRA RECICLAJE</div></section>
+</div>
+<script src="common.js"></script>
+<script>
+const DURATION=16;
+const chipColors=["#8c9aa0","var(--teal)","var(--mint)","var(--clay)"];
+// 12 chips, 3 per bin, deterministic order
+const chips=[];for(let i=0;i<12;i++){const bin=(i*3+1)%4;const c=document.createElement("div");c.className="chip";c.style.background=chipColors[bin];if(bin===2)c.style.border="4px solid var(--teal)";$("#chips").appendChild(c);chips.push({el:c,bin,i,slot:chips.filter(x=>x.bin===bin).length});}
+const dots=[];const dotColors=["var(--bright)","var(--teal)","var(--clay)","var(--gold)","var(--green)","var(--blue)"];
+for(let r=0;r<3;r++)for(let c=0;c<4;c++){const d=document.createElement("div");d.className="dot";d.style.left=(92+c*140)+"px";d.style.top=(560+r*130)+"px";d.style.background=dotColors[(r*4+c)%6];$("#dots").appendChild(d);dots.push(d);}
+function render(t){
+  // background blob drifts between scenes
+  const bx=lerp(560,640,p(t,2.6,4,easeInOut)), by=lerp(120,-150,p(t,2.6,4,easeInOut));
+  const bs=t<1?lerp(0,360,p(t,0,1)):360;
+  set("#blob",{width:bs+"px",height:bs+"px",left:(bx-bs/2+180)+"px",top:(by-bs/2+60)+"px",opacity:String(1-p(t,12.2,12.8,x=>x))});
+  // s1
+  set("#s1",{opacity:String(vis(t,0,3.3))});
+  set("#s1 .brand",{transform:`translateY(${lerp(30,0,p(t,.2,1))}px)`,opacity:String(p(t,.2,1))});
+  set("#s1 .rule",{transform:`scaleX(${p(t,.7,1.5)})`});
+  set("#s1 .sub",{opacity:String(p(t,1.2,2)),transform:`translateY(${lerp(20,0,p(t,1.2,2))}px)`});
+  // s2 separation
+  set("#s2",{opacity:String(vis(t,3,6.6))});
+  set("#s2 .pad",{transform:`translateY(${lerp(30,0,p(t,3,3.7))}px)`});
+  chips.forEach(c=>{const st=3.5+c.i*.17, en=st+.8; const k=p(t,st,en,easeInOut);
+    const x0=337, y0=520; const x1=40+c.bin*162+43, y1=1110-46-12-c.slot*52;
+    const x=lerp(x0,x1,k), y=lerp(y0,y1,k)-Math.sin(k*Math.PI)*120;
+    set(c.el,{left:x+"px",top:y+"px",opacity:String(p(t,st-.15,st,x=>x)),transform:`rotate(${(1-k)*(c.i%2?40:-40)}deg)`});});
+  // s3 mixes
+  set("#s3",{opacity:String(vis(t,6.2,9.8))});
+  set("#s3 .pad",{transform:`translateY(${lerp(30,0,p(t,6.2,6.9))}px)`});
+  const H=458;[["#l1",6.7,7.5,.38,0],["#l2",7.4,8.2,.32,.38],["#l3",8.1,8.9,.3,.70]].forEach(([s,a,b,h,base])=>{const k=p(t,a,b);set(s,{height:(H*h*k)+"px",bottom:(H*base)+"px"});});
+  set("#s3 .tag",{opacity:String(p(t,8.4,9))});
+  // s4 education
+  set("#s4",{opacity:String(vis(t,9.4,13))});
+  set("#s4 .pad",{transform:`translateY(${lerp(30,0,p(t,9.4,10.1))}px)`});
+  dots.forEach((d,i)=>{const k=p(t,9.9+i*.08,10.4+i*.08,x=>1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2));set(d,{transform:`scale(${k})`});});
+  $$("#s4 .reap span").forEach((s,i)=>set(s,{opacity:String(p(t,11+i*.18,11.4+i*.18)),display:"inline-block",transform:`translateY(${lerp(24,0,p(t,11+i*.18,11.4+i*.18))}px)`}));
+  // s5 award
+  set("#s5",{opacity:String(p(t,12.6,13.2,x=>x))});
+  const m=p(t,13,13.7,x=>1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2));
+  set("#medal",{transform:`scale(${m})`});
+  set("#ring",{transform:`scale(${lerp(.6,1,p(t,13.3,14.1))})`,opacity:String(p(t,13.3,14.1)*(1-p(t,15.6,16)*0))});
+  set("#s5 .t1",{opacity:String(p(t,13.6,14.3)),transform:`translateY(${lerp(24,0,p(t,13.6,14.3))}px)`});
+  set("#s5 .t2",{opacity:String(p(t,14,14.7))});
+  set("#s5 .brand",{opacity:String(p(t,14.4,15))});
+}
+window.DURATION=DURATION;window.render=render;render(0);
+</script></body></html>

@@ -19,11 +19,15 @@ vercel.json           Encabezados de seguridad y caché
 - Idioma: botón ES/EN; los textos están en los atributos `data-es` / `data-en` y la preferencia se guarda en `localStorage` (`supra-language`).
 - Contacto: solo WhatsApp (`wa.me/50252003635`) y correo `info@suprareciclaje.com`. El sitio todavía no escribe en Supabase.
 
-## Archivos que faltan
+## Imágenes provisionales
 
-Las fotos y videos no venían en la exportación. Hay que subirlos a `assets/` con estos nombres exactos:
+Los originales de alta resolución no venían en la exportación. Estas imágenes se recortaron de capturas del sitio publicado, al tamaño en que se muestran: sirven para el sitio, pero conviene reemplazarlas por los originales (mismo nombre) cuando estén:
 
-supra-logo.svg, supra-favicon.svg, materials-in-transport.jpg, operacion-circular.mp4, operacion-circular-poster.jpg, reap-propuesta-silencioso.mp4, reap-portada.jpg, reap-education-workshop.jpg, materiales-muestra-editorial.webp, galardon-supra-silencioso.mp4, galardon-portada.jpg, community-recovery-activity.jpg, asesoria-materiales-editorial.webp, amatitlan-hub-nuevo.webp, agregado-clasificado.jpg
+materials-in-transport.jpg, materiales-muestra-editorial.webp, agregado-clasificado.jpg, reap-education-workshop.jpg, community-recovery-activity.jpg, asesoria-materiales-editorial.webp, amatitlan-hub-nuevo.webp
+
+`supra-logo.svg` y `supra-favicon.svg` son vectorizaciones del logo publicado. Reemplazar por el SVG oficial si existe.
+
+El video `operacion-circular.mp4` no se pudo recuperar: se quitó de la página de Materiales (y sus enlaces). Los subtítulos `.vtt` quedan en `assets/` por si vuelve.
 
 ## Probar en local
 

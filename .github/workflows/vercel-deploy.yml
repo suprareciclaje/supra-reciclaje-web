@@ -1,0 +1,53 @@
+name: Deploy a Vercel
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+    inputs:
+      production:
+        description: "Publicar en producción (solo con aprobación de Fito)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: vercel-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  VERCEL_SCOPE: supra-reciclaje
+  VERCEL_PROJECT: supra-reciclaje-web
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Revisar token
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error::Falta el secreto VERCEL_TOKEN en Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Instalar Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Vincular proyecto (lo crea si no existe)
+        run: vercel link --yes --project "$VERCEL_PROJECT" --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN"
+
+      - name: Deploy
+        id: deploy
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.production }}" = "true" ]; then
+            url=$(vercel deploy --prod --yes --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN")
+          else
+            url=$(vercel deploy --yes --scope "$VERCEL_SCOPE" --token "$VERCEL_TOKEN")
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "### Deploy listo: $url" >> "$GITHUB_STEP_SUMMARY"
